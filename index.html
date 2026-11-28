@@ -44,6 +44,44 @@
 
     <!-- 1. 設定 & モード選択画面 (TOP) -->
     <section id="configScreen" class="space-y-4">
+
+      <!-- 個人実績ダッシュボード -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+            <span>📊</span> あなたの学習実績
+          </h2>
+          <button type="button" onclick="resetStats()" class="text-[11px] text-slate-400 hover:text-rose-600 active:text-rose-700 px-2 py-1 rounded-lg border border-slate-200 hover:border-rose-200 transition flex items-center gap-1">
+            <span>🗑️</span> 成績リセット
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-center mb-3">
+          <div>
+            <div class="text-[10px] text-slate-500 font-bold">累計回答数</div>
+            <div class="text-lg sm:text-xl font-black text-slate-800" id="statTotalAttempts">0<span class="text-xs font-normal ml-0.5">問</span></div>
+          </div>
+          <div>
+            <div class="text-[10px] text-slate-500 font-bold">通算正答率</div>
+            <div class="text-lg sm:text-xl font-black text-blue-600" id="statOverallRate">--<span class="text-xs font-normal ml-0.5">%</span></div>
+          </div>
+          <div>
+            <div class="text-[10px] text-slate-500 font-bold">苦手(50%未満)</div>
+            <div class="text-lg sm:text-xl font-black text-rose-600" id="statWeakCount">0<span class="text-xs font-normal ml-0.5">問</span></div>
+          </div>
+        </div>
+
+        <!-- 正答率50%未満の苦手克服ボタン -->
+        <button id="weakModeBtn" type="button" onclick="startWeakQuiz()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 disabled:from-slate-200 disabled:to-slate-200 disabled:text-slate-400 text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-between">
+          <span class="flex items-center gap-2">
+            <span>🔥</span>
+            <span id="weakBtnLabel">苦手克服モード（正答率50%未満：0問）</span>
+          </span>
+          <span class="text-xs opacity-90" id="weakBtnArrow">演習する ➜</span>
+        </button>
+      </div>
+
+      <!-- 出題設定カード -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
         <div class="flex items-center justify-between border-b pb-3 mb-4">
           <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
@@ -56,7 +94,7 @@
 
         <!-- カテゴリ選択 -->
         <div class="mb-5">
-          <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">出題分野（チャプター）</label>
+          <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">出題分野（チャプター・分野別正答率）</label>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="categoryButtons"></div>
         </div>
 
@@ -78,8 +116,8 @@
         <div class="bg-amber-50 border border-amber-200/70 rounded-xl p-3 flex items-start gap-2 text-xs text-amber-800">
           <span class="text-base">🔀</span>
           <div>
-            <p class="font-bold">選択肢シャッフル機能 稼働中</p>
-            <p class="text-amber-700 leading-relaxed text-[11px]">5つの選択肢が毎回完全ランダムに並び替わります。位置の記憶ではなく確実な知識定着が可能です。</p>
+            <p class="font-bold">選択肢シャッフル＆成績自動記録 稼働中</p>
+            <p class="text-amber-700 leading-relaxed text-[11px]">回答履歴は端末に自動保存され、正答率50%未満の問題だけをいつでも再演習できます。</p>
           </div>
         </div>   
       </div>
@@ -102,9 +140,14 @@
 
       <div id="questionCard" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
         <div class="flex items-center justify-between gap-2 mb-3">
-          <span id="qCategoryBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200">
-            分野名
-          </span>
+          <div class="flex items-center gap-1.5">
+            <span id="qCategoryBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200">
+              分野名
+            </span>
+            <span id="qHistoryBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+              初挑戦
+            </span>
+          </div>
           <span id="qNumberBadge" class="text-xs font-bold text-slate-400">Q.1</span>
         </div>
 
@@ -165,14 +208,14 @@
             🔄 もう一度シャッフルして解く
           </button>
           <button onclick="goToTop()" class="w-full py-3 bg-slate-100 text-slate-700 font-bold rounded-xl text-xs hover:bg-slate-200 transition">
-            ⚙️ 設定に戻る
+            ⚙️ 設定・成績に戻る
           </button>
         </div>
       </div>
 
       <div id="mistakeSection" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
         <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center justify-between">
-          <span class="flex items-center gap-1.5"><span>❌</span> 間違えた問題の振り返り (<span id="mistakeCountLabel">0</span>問)</span>
+          <span class="flex items-center gap-1.5"><span>❌</span> 今回間違えた問題の振り返り (<span id="mistakeCountLabel">0</span>問)</span>
         </h3>
         <div id="mistakeList" class="space-y-3"></div>
       </div>
@@ -185,8 +228,63 @@
 
   <!-- アプリ本体の制御スクリプト -->
   <script>
-    // questions.js が未読み込みまたは空の場合の安全策
     const QUESTIONS_DATA = (typeof QUESTIONS !== 'undefined' && Array.isArray(QUESTIONS)) ? QUESTIONS : [];
+    const STORAGE_KEY = "hokkaido_tourism_quiz_stats_v1";
+
+    // ==========================================
+    // 実績データ管理 (localStorage)
+    // ==========================================
+    // 構造: { [questionText]: { attempts: number, correct: number } }
+    let quizStats = loadStats();
+
+    function loadStats() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveStats() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(quizStats));
+      } catch (e) {
+        console.warn("成績の保存に失敗しました", e);
+      }
+    }
+
+    function recordAnswer(qObj, isCorrect) {
+      const key = qObj.q;
+      if (!quizStats[key]) {
+        quizStats[key] = { attempts: 0, correct: 0 };
+      }
+      quizStats[key].attempts += 1;
+      if (isCorrect) {
+        quizStats[key].correct += 1;
+      }
+      saveStats();
+    }
+
+    // 1回以上回答済みで、かつ正答率50%未満の問題一覧を取得
+    function getWeakQuestions() {
+      return QUESTIONS_DATA.filter(q => {
+        const stat = quizStats[q.q];
+        if (!stat || stat.attempts === 0) return false;
+        const rate = (stat.correct / stat.attempts) * 100;
+        return rate < 50;
+      });
+    }
+
+    function resetStats() {
+      playClickSound();
+      if (confirm("これまでの累計回答数・正答率・苦手履歴をすべてリセットしますか？\n（この操作は取り消せません）")) {
+        quizStats = {};
+        saveStats();
+        updateTopSummary();
+        renderCategoryButtons();
+      }
+    }
 
     // ==========================================
     // サウンド＆バイブレーションエンジン
@@ -204,7 +302,6 @@
       }
     }
 
-    // 初回タッチ時にオーディオを確実にアンロック（かすれ防止）
     document.addEventListener('touchstart', initAudio, { once: true });
     document.addEventListener('click', initAudio, { once: true });
 
@@ -220,7 +317,6 @@
       osc.type = type;
       osc.frequency.setValueAtTime(freq, now);
 
-      // 立ち上がりをくっきりさせ、余韻を自然に減衰させる
       gain.gain.setValueAtTime(0.001, now);
       gain.gain.linearRampToValueAtTime(gainVal, now + 0.015);
       gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
@@ -232,37 +328,27 @@
       osc.stop(now + duration);
     }
 
-    // チャイム専用の倍音付きベル音
     function playChimeNote(freq, duration, offset, volume = 0.65) {
-      // 基音（クリアなサイン波）
       playTone(freq, 'sine', duration, offset, volume);
-      // 2倍音（金属の鐘のような透明感を追加）
       playTone(freq * 2, 'sine', duration * 0.45, offset, volume * 0.25);
     }
 
-    // 1. 正解音＆バイブレーション：本物のクイズチャイム「ピンポーーーン♪」＋ 1秒間1回振動
     function playCorrectFeedback() {
       if (!soundEnabled) return;
-      // ピン（シ5: 987.77Hz）→ ポーーーン（ソ5: 783.99Hz）
       playChimeNote(987.77, 0.35, 0.00, 0.70);
       playChimeNote(783.99, 0.85, 0.24, 0.75);
-
-      // バイブレーション：1秒間（1000ms）1回
       if (navigator.vibrate) {
         navigator.vibrate(1000);
       }
     }
 
-    // 2. 不正解時：ブーは鳴らさず無音 ＋ 0.5秒間2回振動
     function playWrongFeedback() {
       if (!soundEnabled) return;
-      // バイブレーション：0.5秒振動 → 0.15秒休止 → 0.5秒振動
       if (navigator.vibrate) {
         navigator.vibrate([500, 150, 500]);
       }
     }
 
-    // 3. スタート時のジングル：「タラララン♪」
     function playStartJingle() {
       playTone(523.25, 'triangle', 0.16, 0.00, 0.45);
       playTone(659.25, 'triangle', 0.16, 0.11, 0.45);
@@ -270,7 +356,6 @@
       playTone(1046.50, 'triangle', 0.45, 0.33, 0.55);
     }
 
-    // 4. 結果発表のファンファーレ（70%以上合格圏内）
     function playFanfare() {
       playTone(523.25, 'triangle', 0.16, 0.00, 0.50);
       playTone(659.25, 'triangle', 0.16, 0.13, 0.50);
@@ -280,14 +365,12 @@
       playTone(1046.50, 'triangle', 0.70, 0.80, 0.65);
     }
 
-    // 5. 結果発表の穏やかな終了音（70%未満）
     function playFinishSoft() {
       playTone(659.25, 'sine', 0.25, 0.00, 0.45);
       playTone(587.33, 'sine', 0.25, 0.20, 0.45);
       playTone(523.25, 'sine', 0.55, 0.40, 0.50);
     }
 
-    // ボタン操作の軽いタップ音
     function playClickSound() {
       playTone(660, 'sine', 0.06, 0, 0.25);
     }
@@ -317,6 +400,7 @@
     let userAnswers = [];
     let selectedCategory = "all";
     let selectedCountMode = 50;
+    let isWeakMode = false;
 
     const CATEGORIES = [
       { id: "all", name: "全分野（実戦模試）", icon: "🌐" },
@@ -339,11 +423,33 @@
       updateTopSummary();
     });
 
+    function getCategoryRateBadge(catId) {
+      const targetQuestions = catId === "all" ? QUESTIONS_DATA : QUESTIONS_DATA.filter(q => q.cat === catId);
+      let attempts = 0;
+      let correct = 0;
+      targetQuestions.forEach(q => {
+        const s = quizStats[q.q];
+        if (s) {
+          attempts += s.attempts;
+          correct += s.correct;
+        }
+      });
+      if (attempts === 0) {
+        return `<span class="text-[10px] text-slate-400">未挑戦</span>`;
+      }
+      const rate = Math.round((correct / attempts) * 100);
+      let colorClass = "text-blue-600 font-bold";
+      if (rate >= 70) colorClass = "text-emerald-600 font-bold";
+      else if (rate < 50) colorClass = "text-rose-600 font-bold";
+      return `<span class="text-[10px] ${colorClass}">正答${rate}%</span>`;
+    }
+
     function renderCategoryButtons() {
       const container = document.getElementById("categoryButtons");
       container.innerHTML = "";
       CATEGORIES.forEach(cat => {
         const count = cat.id === "all" ? QUESTIONS_DATA.length : QUESTIONS_DATA.filter(q => q.cat === cat.id).length;
+        const rateBadge = getCategoryRateBadge(cat.id);
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = `p-2.5 rounded-xl border text-left transition flex flex-col justify-between ${
@@ -360,7 +466,10 @@
             <span>${cat.icon}</span>
             <span class="truncate">${cat.name}</span>
           </div>
-          <span class="text-[10px] text-slate-400 mt-1">${count} 問</span>
+          <div class="flex items-center justify-between mt-1.5 pt-1 border-t border-slate-200/60">
+            <span class="text-[10px] text-slate-400">${count}問</span>
+            ${rateBadge}
+          </div>
         `;
         container.appendChild(btn);
       });
@@ -387,6 +496,41 @@
 
     function updateTopSummary() {
       document.getElementById("totalCountBadge").textContent = `問題バンク収録: ${QUESTIONS_DATA.length} 問`;
+
+      // 累計実績の集計
+      let totalAttempts = 0;
+      let totalCorrect = 0;
+      Object.values(quizStats).forEach(s => {
+        totalAttempts += s.attempts || 0;
+        totalCorrect += s.correct || 0;
+      });
+
+      document.getElementById("statTotalAttempts").innerHTML = `${totalAttempts}<span class="text-xs font-normal ml-0.5">問</span>`;
+      if (totalAttempts === 0) {
+        document.getElementById("statOverallRate").innerHTML = `--<span class="text-xs font-normal ml-0.5">%</span>`;
+      } else {
+        const rate = Math.round((totalCorrect / totalAttempts) * 100);
+        document.getElementById("statOverallRate").innerHTML = `${rate}<span class="text-xs font-normal ml-0.5">%</span>`;
+      }
+
+      // 苦手問題（50%未満）の更新
+      const weakList = getWeakQuestions();
+      const weakCount = weakList.length;
+      document.getElementById("statWeakCount").innerHTML = `${weakCount}<span class="text-xs font-normal ml-0.5">問</span>`;
+
+      const weakBtn = document.getElementById("weakModeBtn");
+      const weakLabel = document.getElementById("weakBtnLabel");
+      const weakArrow = document.getElementById("weakBtnArrow");
+      if (weakCount === 0) {
+        weakBtn.disabled = true;
+        weakLabel.textContent = "苦手克服モード（正答率50%未満：0問）";
+        weakArrow.textContent = "現在なし ✨";
+      } else {
+        weakBtn.disabled = false;
+        weakLabel.textContent = `苦手克服モード（正答率50%未満：${weakCount}問）`;
+        weakArrow.textContent = "演習する ➜";
+      }
+
       updateStartBtnText();
     }
 
@@ -408,6 +552,7 @@
     }
 
     function startQuiz() {
+      isWeakMode = false;
       const pool = selectedCategory === "all" ? QUESTIONS_DATA : QUESTIONS_DATA.filter(q => q.cat === selectedCategory);
       if (pool.length === 0) {
         alert("選択されたカテゴリに問題がありません。questions.js に問題を追加してください。");
@@ -420,6 +565,23 @@
       const limit = selectedCountMode === "all" ? shuffledPool.length : Math.min(selectedCountMode, shuffledPool.length);
       currentQuestions = shuffledPool.slice(0, limit);
 
+      beginQuizSession();
+    }
+
+    function startWeakQuiz() {
+      const weakPool = getWeakQuestions();
+      if (weakPool.length === 0) {
+        alert("現在、正答率50%未満の苦手問題はありません！");
+        return;
+      }
+
+      isWeakMode = true;
+      playStartJingle();
+      currentQuestions = shuffle(weakPool);
+      beginQuizSession();
+    }
+
+    function beginQuizSession() {
       currentIdx = 0;
       correctCount = 0;
       mistakeCount = 0;
@@ -436,7 +598,7 @@
       const q = currentQuestions[currentIdx];
       const total = currentQuestions.length;
 
-      document.getElementById("quizProgressText").textContent = `第 ${currentIdx + 1} 問 / ${total} 問`;
+      document.getElementById("quizProgressText").textContent = `${isWeakMode ? '🔥苦手克服 ' : ''}第 ${currentIdx + 1} 問 / ${total} 問`;
       document.getElementById("liveCorrect").textContent = correctCount;
       document.getElementById("liveMistake").textContent = mistakeCount;
       document.getElementById("progressBar").style.width = `${((currentIdx + 1) / total) * 100}%`;
@@ -444,6 +606,24 @@
       document.getElementById("qCategoryBadge").textContent = q.cat;
       document.getElementById("qNumberBadge").textContent = `Q.${currentIdx + 1}`;
       document.getElementById("questionText").textContent = q.q;
+
+      // この問題のこれまでの戦績バッジを表示
+      const stat = quizStats[q.q];
+      const historyBadge = document.getElementById("qHistoryBadge");
+      if (!stat || stat.attempts === 0) {
+        historyBadge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200";
+        historyBadge.textContent = "初挑戦";
+      } else {
+        const rate = Math.round((stat.correct / stat.attempts) * 100);
+        if (rate < 50) {
+          historyBadge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200";
+        } else if (rate >= 70) {
+          historyBadge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
+        } else {
+          historyBadge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200";
+        }
+        historyBadge.textContent = `過去正答率 ${rate}% (${stat.correct}/${stat.attempts})`;
+      }
 
       // 選択肢ランダムシャッフル
       const shuffledChoices = shuffle(q.c);
@@ -468,6 +648,9 @@
     function handleChoice(selectedText, clickedBtn) {
       const q = currentQuestions[currentIdx];
       const isCorrect = (selectedText === q.ans);
+
+      // 成績を記録
+      recordAnswer(q, isCorrect);
 
       if (isCorrect) {
         playCorrectFeedback();
@@ -502,7 +685,7 @@
       const statusBox = document.getElementById("resultStatus");
       if (isCorrect) {
         statusBox.className = "p-3 rounded-xl flex items-center justify-between text-sm font-bold bg-emerald-100 text-emerald-800 border border-emerald-200";
-        statusBox.innerHTML = `<span>⭕ 正解！</span> <span class="text-xs font-normal">正答率: ${Math.round((correctCount / (currentIdx + 1)) * 100)}%</span>`;
+        statusBox.innerHTML = `<span>⭕ 正解！</span> <span class="text-xs font-normal">今回正答率: ${Math.round((correctCount / (currentIdx + 1)) * 100)}%</span>`;
       } else {
         statusBox.className = "p-3 rounded-xl flex items-center justify-between text-sm font-bold bg-rose-100 text-rose-800 border border-rose-200";
         statusBox.innerHTML = `<span>❌ 残念！不正解</span> <span class="text-xs">正解: <strong>${q.ans}</strong></span>`;
@@ -592,7 +775,11 @@
     }
 
     function restartQuiz() {
-      startQuiz();
+      if (isWeakMode) {
+        startWeakQuiz();
+      } else {
+        startQuiz();
+      }
     }
 
     function goToTop() {
@@ -600,6 +787,7 @@
       document.getElementById("resultScreen").classList.add("hidden");
       document.getElementById("quizScreen").classList.add("hidden");
       document.getElementById("configScreen").classList.remove("hidden");
+      renderCategoryButtons();
       updateTopSummary();
     }
 
@@ -608,7 +796,7 @@
         goToTop();
         return;
       }
-      if (confirm("現在の演習を終了して設定画面に戻りますか？")) {
+      if (confirm("現在の演習を終了して設定画面に戻りますか？\n（ここまでの回答実績は自動保存されています）")) {
         goToTop();
       }
     }
